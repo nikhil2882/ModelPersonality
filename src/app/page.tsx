@@ -26,7 +26,6 @@ export default function Home() {
   const { messages, sendMessage, status, setMessages, error } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      body: { personalityId: selectedPersonality },
     }),
   });
 
@@ -42,7 +41,7 @@ export default function Home() {
         .join("");
       if (text) {
         setMessages(messages.filter((m) => m.id !== lastUserMsg.id));
-        sendMessage({ text });
+        sendMessage({ text }, { body: { personalityId: selectedPersonality } });
       }
     }
   }
@@ -61,7 +60,7 @@ export default function Home() {
 
   function handleSend() {
     if (!input.trim() || !selectedPersonality || status !== "ready") return;
-    sendMessage({ text: input });
+    sendMessage({ text: input }, { body: { personalityId: selectedPersonality } });
     setInput("");
   }
 
@@ -118,7 +117,9 @@ export default function Home() {
                 setSelectedPersonality(null);
                 setMessages([]);
                 setDismissedError(false);
+                setInput("");
               }}
+              disabled={status !== "ready"}
               className="text-gray-400 hover:text-gray-600 transition-colors text-sm"
             >
               &larr; Back
