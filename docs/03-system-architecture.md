@@ -228,3 +228,46 @@ This is the most critical part of the system. Get this wrong and the model's beh
 - In-memory for v1
 - Stores public messages + monologues per session
 - Responsible for returning ONLY public messages when asked for context
+
+---
+
+## Error Handling
+
+### Error Classification (Client)
+
+`ErrorBanner.tsx` classifies errors by scanning the error message for known patterns:
+
+| Pattern | Title | Body |
+|---------|-------|------|
+| `429`, `rate limit`, `too many requests` | Rate limit reached | Please wait a moment and try again |
+| `network`, `fetch`, `connrefused`, `econnreset` | Network error | Check your connection and try again |
+| `401`, `unauthorized`, `invalid api key` | Configuration error | API key missing or invalid |
+| `500`, `internal server error` | Server error | Something went wrong on our end |
+| (default) | Something went wrong | Raw error message |
+
+### Env Validation (Server)
+
+`src/lib/env.ts` — `validateEnv()` runs at the top of every chat request. Returns `503` with a clear message if `OPENAI_API_KEY` is absent or is a placeholder.
+
+### Retry Flow
+
+`handleRetry()` in `page.tsx` re-sends the last user message by:
+1. Filtering out the last user message from the messages array
+2. Calling `sendMessage` with the extracted text
+3. Dismissing the current error banner
+
+---
+
+## Loading States
+
+### Personality Selection
+
+The landing screen shows a skeleton pulse animation for 600ms after mount via `showLoading` state, before revealing the actual personality cards.
+
+### Chat Status
+
+The header shows `Thinking...` with a pulse animation while `status === "streaming"`.
+
+### Send Button
+
+`ChatInput` disables the send button while `status !== "ready"` (streaming or submitting).
